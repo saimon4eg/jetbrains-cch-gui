@@ -29,11 +29,12 @@ export const TokenIndicator = ({
 
   const formatTokens = (value?: number) => {
     if (typeof value !== 'number' || !isFinite(value)) return undefined;
-    // Always display capacity in k (thousands) units
-    // e.g.: 1,000,000 -> 1000k, 500,000 -> 500k
+    if (value >= 1_000_000) {
+      const millionValue = value / 1_000_000;
+      return Number.isInteger(millionValue) ? `${millionValue}M` : `${millionValue.toFixed(1)}M`;
+    }
     if (value >= 1_000) {
       const kValue = value / 1_000;
-      // If it's a whole number, don't show decimal point
       return Number.isInteger(kValue) ? `${kValue}k` : `${kValue.toFixed(1)}k`;
     }
     return `${value}`;

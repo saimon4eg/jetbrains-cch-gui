@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   REASONING_LEVELS,
-  EFFORT_SUPPORTED_CLAUDE_MODELS,
-  MAX_EFFORT_CLAUDE_MODELS,
-  XHIGH_EFFORT_CLAUDE_MODELS,
+  getClaudeReasoningLevels,
   type ReasoningEffort,
 } from '../types';
 
@@ -30,20 +28,19 @@ interface ReasoningSelectProps {
 /**
  * ReasoningSelect - Reasoning Effort Selector
  * Controls the depth of reasoning for AI models.
- * Visibility and available levels depend on the selected model:
+ * Visibility and available levels depend on the selected model capabilities:
  * - Codex: low/medium/high/xhigh
- * - Claude Opus 4.7: low/medium/high/xhigh/max
- * - Claude Opus 4.6 and Sonnet 4.6: low/medium/high/max
- * - Claude Haiku 4.5 and legacy models: hidden (no adaptive thinking support)
+ * - Claude: capability-driven via ccgui-model-capabilities-v1, fallback to legacy hardcoded sets
  */
 export const ReasoningSelect = ({ value, onChange, disabled, selectedModel, currentProvider }: ReasoningSelectProps) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const supportedClaudeLevels = currentProvider === 'claude' ? getClaudeReasoningLevels(selectedModel) : [];
 
   // Determine visibility: for Claude, hide if model doesn't support adaptive thinking
-  const isVisible = currentProvider !== 'claude' || !selectedModel || EFFORT_SUPPORTED_CLAUDE_MODELS.has(selectedModel);
+  const isVisible = currentProvider !== 'claude' || !selectedModel || supportedClaudeLevels.length > 0;
 
   // Build the list of available levels for the current model
   const availableLevels = REASONING_LEVELS.filter(level => {
@@ -53,13 +50,7 @@ export const ReasoningSelect = ({ value, onChange, disabled, selectedModel, curr
     if (!selectedModel) {
       return true;
     }
-    if (level.id === 'xhigh') {
-      return XHIGH_EFFORT_CLAUDE_MODELS.has(selectedModel);
-    }
-    if (level.id === 'max') {
-      return MAX_EFFORT_CLAUDE_MODELS.has(selectedModel);
-    }
-    return true;
+    return supportedClaudeLevels.includes(level.id);
   });
 
   const currentLevel = availableLevels.find(l => l.id === value) || availableLevels[availableLevels.length - 2] || availableLevels[0];

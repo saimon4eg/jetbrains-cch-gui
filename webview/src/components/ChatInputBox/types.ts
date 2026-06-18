@@ -3,6 +3,12 @@
  * Feature: 004-refactor-input-box
  */
 
+import {
+  getClaudeReasoningLevels as getCapabilityClaudeReasoningLevels,
+  getClaudeSupports1M,
+  getModelContextWindow,
+} from '../../utils/modelCapabilities';
+
 // ============================================================
 // Core Entity Types
 // ============================================================
@@ -258,7 +264,27 @@ export function modelSupports1MContext(modelId: string | undefined | null): bool
   if (!modelId) {
     return false;
   }
+  const capability = getClaudeSupports1M(modelId);
+  if (typeof capability === 'boolean') {
+    return capability;
+  }
   return !modelId.replace(/\[1m\]$/i, '').toLowerCase().includes('haiku');
+}
+
+export function getModelContextWindowTokens(
+  provider: 'claude' | 'codex',
+  modelId: string | undefined | null,
+): number | undefined {
+  const capabilityWindow = getModelContextWindow(provider, modelId);
+  if (typeof capabilityWindow === 'number') {
+    return capabilityWindow;
+  }
+
+  if (provider === 'claude') {
+    return modelSupports1MContext(modelId) ? 1_000_000 : 200_000;
+  }
+
+  return undefined;
 }
 
 /**
@@ -439,6 +465,34 @@ export const MAX_EFFORT_CLAUDE_MODELS = new Set([
   'claude-opus-4-6[1m]',
   'claude-sonnet-4-6',
 ]);
+
+function getFallbackClaudeReasoningLevels(modelId: string | undefined | null): ReasoningEffort[] {
+  if (!modelId) {
+    return [];
+  }
+
+  const levels: ReasoningEffort[] = [];
+  if (EFFORT_SUPPORTED_CLAUDE_MODELS.has(modelId)) {
+    levels.push('low', 'medium', 'high');
+  }
+  if (XHIGH_EFFORT_CLAUDE_MODELS.has(modelId)) {
+    levels.push('xhigh');
+  }
+  if (MAX_EFFORT_CLAUDE_MODELS.has(modelId)) {
+    levels.push('max');
+  }
+  return levels;
+}
+
+export function getClaudeReasoningLevels(modelId: string | undefined | null): ReasoningEffort[] {
+  const capabilityLevels = getCapabilityClaudeReasoningLevels(modelId);
+  if (capabilityLevels && capabilityLevels.length > 0) {
+    return capabilityLevels.filter((level): level is ReasoningEffort =>
+      ['low', 'medium', 'high', 'xhigh', 'max'].includes(level)
+    );
+  }
+  return getFallbackClaudeReasoningLevels(modelId);
+}
 
 /**
  * Reasoning Effort (thinking depth)

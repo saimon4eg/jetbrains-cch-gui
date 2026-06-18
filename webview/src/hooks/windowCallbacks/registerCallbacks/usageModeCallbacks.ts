@@ -10,6 +10,7 @@
 import type { UseWindowCallbacksOptions } from '../../useWindowCallbacks';
 import type { PermissionMode } from '../../../components/ChatInputBox/types';
 import { isValidPermissionMode, normalizeClaudeModelId } from '../../../components/ChatInputBox/types';
+import { getSelectedModelContextWindow } from '../../../utils/modelCapabilities';
 import { drainPendingSettings, startInitialSettingsRequest } from '../settingsBootstrap';
 
 export function registerUsageModeCallbacks(options: UseWindowCallbacksOptions): void {
@@ -43,11 +44,12 @@ export function registerUsageModeCallbacks(options: UseWindowCallbacksOptions): 
               ? data.totalTokens
               : undefined;
         const max =
-          typeof data.maxTokens === 'number'
+          getSelectedModelContextWindow(currentProviderRef.current === 'codex' ? 'codex' : 'claude')
+          ?? (typeof data.maxTokens === 'number'
             ? data.maxTokens
             : typeof data.limit === 'number'
               ? data.limit
-              : undefined;
+              : undefined);
 
         if (used !== undefined && max !== undefined && used > max * 2) {
           console.warn(
@@ -55,7 +57,9 @@ export function registerUsageModeCallbacks(options: UseWindowCallbacksOptions): 
           );
         }
 
-        const safePercentage = Math.max(0, Math.min(100, data.percentage));
+        const safePercentage = used !== undefined && max !== undefined && max > 0
+          ? Math.max(0, Math.min(100, (used / max) * 100))
+          : Math.max(0, Math.min(100, data.percentage));
         setUsagePercentage(safePercentage);
         setUsageUsedTokens(used);
         setUsageMaxTokens(max);

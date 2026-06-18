@@ -3,9 +3,11 @@ import { sendBridgeEvent } from '../../utils/bridge';
 import {
   CLAUDE_MODELS,
   CODEX_MODELS,
+  getClaudeReasoningLevels,
   isValidPermissionMode,
   normalizeClaudeModelId,
   apply1MContextSuffix,
+  modelSupports1MContext,
   strip1MContextSuffix,
 } from '../../components/ChatInputBox/types';
 import type { PermissionMode, ReasoningEffort } from '../../components/ChatInputBox/types';
@@ -81,11 +83,14 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       let restoredProvider = 'claude';
-      let restoredClaudeModel = CLAUDE_MODELS[0].id;
-      let restoredCodexModel = CODEX_MODELS[0].id;
+      const savedClaudeCustomModels = getCustomModels('claude-custom-models');
+      const savedCodexCustomModels = getCustomModels('codex-custom-models');
+      let restoredClaudeModel = (savedClaudeCustomModels[0]?.id ?? CLAUDE_MODELS[0].id);
+      let restoredCodexModel = (savedCodexCustomModels[0]?.id ?? CODEX_MODELS[0].id);
       let restoredClaudePermissionMode: PermissionMode = 'bypassPermissions';
       let restoredCodexPermissionMode: PermissionMode = 'default';
       let restoredLongContextEnabled = true;
+      let restoredReasoningEffort: ReasoningEffort = 'high';
 
       if (saved) {
         const state = JSON.parse(saved);
@@ -110,10 +115,10 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
         }
 
         if (isReasoningEffort(state.reasoningEffort)) {
+          restoredReasoningEffort = state.reasoningEffort;
           setReasoningEffort(state.reasoningEffort);
         }
 
-        const savedClaudeCustomModels = getCustomModels('claude-custom-models');
         const strippedClaudeModel = strip1MContextSuffix(state.claudeModel);
         const normalizedClaudeModel = normalizeClaudeModelId(strippedClaudeModel);
         if (
@@ -124,7 +129,6 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
           setSelectedClaudeModel(normalizedClaudeModel);
         }
 
-        const savedCodexCustomModels = getCustomModels('codex-custom-models');
         if (
           CODEX_MODELS.find(m => m.id === state.codexModel) ||
           savedCodexCustomModels.find(m => m.id === state.codexModel)
@@ -132,6 +136,19 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
           restoredCodexModel = state.codexModel;
           setSelectedCodexModel(state.codexModel);
         }
+      }
+
+      if (!modelSupports1MContext(restoredClaudeModel)) {
+        restoredLongContextEnabled = false;
+        setLongContextEnabled(false);
+      }
+
+      const supportedClaudeLevels = restoredProvider === 'claude'
+        ? getClaudeReasoningLevels(restoredClaudeModel)
+        : [];
+      if (supportedClaudeLevels.length > 0 && !supportedClaudeLevels.includes(restoredReasoningEffort)) {
+        restoredReasoningEffort = supportedClaudeLevels[supportedClaudeLevels.length - 1];
+        setReasoningEffort(restoredReasoningEffort);
       }
 
       const initialPermissionMode: PermissionMode = restoredProvider === 'codex'
@@ -152,6 +169,7 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
             : apply1MContextSuffix(restoredClaudeModel, restoredLongContextEnabled);
           sendBridgeEvent('set_model', modelToSync);
           sendBridgeEvent('set_mode', initialPermissionMode);
+          sendBridgeEvent('set_reasoning_effort', restoredReasoningEffort);
         } else {
           syncRetryCount++;
           if (syncRetryCount < MAX_SYNC_RETRIES) {

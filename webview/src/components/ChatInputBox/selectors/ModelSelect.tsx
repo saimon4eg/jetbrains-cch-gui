@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AVAILABLE_MODELS, normalizeClaudeModelId, modelSupports1MContext, strip1MContextSuffix } from '../types';
+import {
+  AVAILABLE_MODELS,
+  getModelContextWindowTokens,
+  normalizeClaudeModelId,
+  modelSupports1MContext,
+  strip1MContextSuffix,
+} from '../types';
 import type { ModelInfo } from '../types';
 import { readClaudeModelMapping } from '../../../utils/claudeModelMapping';
 import { ProviderModelIcon } from '../../shared/ProviderModelIcon';
@@ -142,12 +148,34 @@ export const ModelSelect = ({ value, onChange, models = AVAILABLE_MODELS, curren
     return normalizeClaudeModelId(modelId) === normalizedValue;
   };
 
+  const getModelContextBadge = (modelId: string, showContextBadge: boolean): string | undefined => {
+    if (!showContextBadge) {
+      return undefined;
+    }
+
+    if (currentProvider === 'claude') {
+      return modelSupports1MContext(modelId) && longContextEnabled
+        ? t('models.longContext.shortLabel')
+        : undefined;
+    }
+
+    const contextWindow = getModelContextWindowTokens('codex', modelId);
+    return typeof contextWindow === 'number' && contextWindow >= 1_000_000
+      ? t('models.longContext.shortLabel')
+      : undefined;
+  };
+
+  const appendContextBadge = (label: string, badge?: string): string => {
+    return badge ? `${label} (${badge})` : label;
+  };
+
   const getModelLabel = (model: ModelInfo, show1MContext = false): string => {
     const mappingKey = MODEL_ID_TO_MAPPING_KEY[model.id];
+    const contextBadge = getModelContextBadge(model.id, show1MContext);
     if (mappingKey) {
       const mappedName = resolveMappedModelName(mappingKey, modelMapping);
       if (mappedName) {
-        return append1MContextSuffix(mappedName, model.id, show1MContext);
+        return appendContextBadge(mappedName, contextBadge);
       }
     }
 
@@ -156,21 +184,14 @@ export const ModelSelect = ({ value, onChange, models = AVAILABLE_MODELS, curren
     const hasCustomLabel = defaultModel && model.label && model.label !== defaultModel.label;
 
     if (hasCustomLabel) {
-      return append1MContextSuffix(model.label ?? '', model.id, show1MContext);
+      return appendContextBadge(model.label ?? '', contextBadge);
     }
 
     if (labelKey) {
-      return append1MContextSuffix(t(labelKey), model.id, show1MContext);
+      return appendContextBadge(t(labelKey), contextBadge);
     }
 
-    return append1MContextSuffix(model.label ?? '', model.id, show1MContext);
-  };
-
-  const append1MContextSuffix = (label: string, modelId: string, show1MContext: boolean): string => {
-    if (show1MContext && modelSupports1MContext(modelId) && longContextEnabled) {
-      return `${label} (${t('models.longContext.shortLabel')})`;
-    }
-    return label;
+    return appendContextBadge(model.label ?? '', contextBadge);
   };
 
   const getModelDescription = (model: ModelInfo): string | undefined => {
@@ -262,7 +283,7 @@ export const ModelSelect = ({ value, onChange, models = AVAILABLE_MODELS, curren
                 colored
               />
               <div style={MODEL_OPTION_INFO_STYLE}>
-                <span>{getModelLabel(model, false)}</span>
+                 <span>{getModelLabel(model, currentProvider === 'codex')}</span>
                 {getModelDescription(model) && (
                   <span className="model-description">{getModelDescription(model)}</span>
                 )}
