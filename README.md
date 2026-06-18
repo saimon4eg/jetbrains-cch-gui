@@ -1,25 +1,12 @@
 <div align="center">
 
-# CC GUI（Claude or Codex）
+# CCH GUI（Claude · Codex · Hermes）
 
-> Originally Claude Code GUI
-
-<img width="120" alt="Image" src="./docs/images/idea-claude-code-gui-logo.png" />
+> Форк [CC GUI](https://github.com/zhukunpenglinyutong/jetbrains-cc-gui) с добавлением Hermes Agent как третьего AI-провайдера
 
 **English** · [简体中文](./README.zh-CN.md)
 
-<a href="https://trendshift.io/repositories/24968" target="_blank"><img src="https://trendshift.io/api/badge/repositories/24968" alt="zhukunpenglinyutong%2Fjetbrains-cc-gui | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-
-![][github-contributors-shield] ![][github-forks-shield] ![][github-stars-shield] ![][github-issues-shield] ![][github-mit]
-
-</div>
-
-> To mitigate Claude trademark risks, this project has been renamed to CC GUI (originally Claude Code GUI). The logo has also been updated to reduce Chinese-specific elements. Regarding security, a        
-  /security-review audit will be conducted before each minor version release, and a comprehensive claude-code-security audit will be performed every 10 minor versions. 
-
-A powerful IntelliJ IDEA plugin that provides a visual interface for **Claude Code** and **OpenAI Codex** dual AI tools, making AI-assisted programming more efficient and intuitive.
-
-<img width="850" alt="Image" src="/docs/img/banner.png" />
+A powerful IntelliJ IDEA plugin that provides a visual interface for **Claude Code**, **OpenAI Codex**, and **Hermes Agent** — three AI coding assistants in one IDE panel.
 
 ---
 
