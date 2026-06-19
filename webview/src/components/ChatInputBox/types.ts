@@ -335,83 +335,105 @@ export function normalizeClaudeModelId(modelId: string | undefined | null): stri
 }
 
 /**
- * Claude model list (base IDs without [1m] suffix).
- * The 1M context suffix is applied dynamically via toggle.
+ * Claude model list (from models.json, matches CC GUI patch)
  */
 export const CLAUDE_MODELS: ModelInfo[] = [
   {
-    id: 'claude-sonnet-4-6',
+    id: 'copilot-claude-sonnet-4-6',
     label: 'Sonnet 4.6',
-    description: 'Sonnet 4.6 · Use the default model',
+    description: 'GitHub Copilot · ctx: 200K · reasoning: low/medium/high',
+  },
+  {
+    id: 'copilot-claude-opus-4-7',
+    label: 'Opus 4.7',
+    description: 'GitHub Copilot · ctx: 200K · reasoning: medium',
+  },
+  {
+    id: 'copilot-claude-haiku-4-5',
+    label: 'Haiku 4.5',
+    description: 'GitHub Copilot · ctx: 200K',
+  },
+  {
+    id: 'copilot-claude-sonnet-4-5',
+    label: 'Sonnet 4.5',
+    description: 'GitHub Copilot · ctx: 200K',
+  },
+  {
+    id: 'deepseek-v4-pro',
+    label: 'DeepSeek V4 Pro',
+    description: 'DeepSeek API · ctx: 1M · reasoning: low/medium/high/max · 1M: yes',
+  },
+  {
+    id: 'deepseek-v4-flash',
+    label: 'DeepSeek V4 Flash',
+    description: 'DeepSeek API · ctx: 1M · reasoning: low/medium/high/max · 1M: yes',
   },
   {
     id: 'claude-opus-4-7',
     label: 'Opus 4.7',
-    description: 'Opus 4.7 · Latest and most capable',
+    description: 'Anthropic API · ctx: 1M · reasoning: medium · 1M: yes',
   },
   {
-    id: 'claude-opus-4-6',
-    label: 'Opus 4.6',
-    description: 'Opus 4.6 for long sessions',
+    id: 'claude-sonnet-4-6',
+    label: 'Sonnet 4.6',
+    description: 'Anthropic API · ctx: 1M · reasoning: low/medium/high · 1M: yes',
   },
   {
     id: 'claude-haiku-4-5',
     label: 'Haiku 4.5',
-    description: 'Haiku 4.5 · Fastest for quick answers',
+    description: 'Anthropic API · ctx: 200K',
+  },
+  {
+    id: 'claude-sonnet-4-5',
+    label: 'Sonnet 4.5',
+    description: 'Anthropic API · ctx: 200K',
   },
 ];
-
 /**
- * Codex model list
+ * Codex model list (from models.json, matches CC GUI patch)
  */
 export const CODEX_MODELS: ModelInfo[] = [
   {
-    id: 'gpt-5.5',
-    label: 'GPT-5.5',
-    description: 'Latest frontier model with stronger capabilities.',
+    id: 'copilot-gpt-5.2-codex',
+    label: 'GPT 5.2 Codex',
+    description: 'GitHub Copilot · ctx: 400K',
   },
   {
-    id: 'gpt-5.4',
-    label: 'GPT-5.4',
-    description: 'Latest frontier model with enhanced capabilities.',
+    id: 'copilot-gpt-5.3-codex',
+    label: 'GPT 5.3 Codex',
+    description: 'GitHub Copilot · ctx: 400K',
   },
   {
-    id: 'gpt-5.2-codex',
-    label: 'GPT-5.2-Codex',
-    description: 'Frontier agentic coding model.',
+    id: 'copilot-gpt-5.4',
+    label: 'GPT 5.4',
+    description: 'GitHub Copilot · ctx: 400K',
   },
   {
-    id: 'gpt-5.1-codex-max',
-    label: 'GPT-5.1-Codex-Max',
-    description: 'Codex-optimized flagship for deep and fast reasoning.',
+    id: 'copilot-gpt-5.4-mini',
+    label: 'GPT 5.4 Mini',
+    description: 'GitHub Copilot · ctx: 400K',
   },
   {
-    id: 'gpt-5.4-mini',
-    label: 'GPT-5.4-Mini',
-    description: 'Smaller frontier agentic coding model.',
+    id: 'copilot-gpt-5.5',
+    label: 'GPT 5.5',
+    description: 'GitHub Copilot · ctx: 400K',
   },
   {
-    id: 'gpt-5.3-codex',
-    label: 'GPT-5.3-Codex',
-    description: 'Latest frontier agentic coding model with enhanced capabilities.',
+    id: 'copilot-gpt-5-mini',
+    label: 'GPT 5 Mini',
+    description: 'GitHub Copilot · ctx: 400K',
   },
   {
-    id: 'gpt-5.3-codex-spark',
-    label: 'GPT-5.3-Codex-Spark',
-    description: 'Ultra-fast coding model.',
+    id: 'deepseek-v4-pro',
+    label: 'DeepSeek V4 Pro',
+    description: 'DeepSeek API · ctx: 1M · reasoning: low/medium/high/max',
   },
   {
-    id: 'gpt-5.2',
-    label: 'GPT-5.2',
-    description: 'Optimized for professional work and long-running agents.',
-  },
-  {
-    id: 'gpt-5.1-codex-mini',
-    label: 'GPT-5.1-Codex-Mini',
-    description: 'Optimized for Codex. Cheaper, faster, but less capable.',
+    id: 'deepseek-v4-flash',
+    label: 'DeepSeek V4 Flash',
+    description: 'DeepSeek API · ctx: 1M · reasoning: low/medium/high/max',
   },
 ];
-
 /**
  * Available models (backward compatibility)
  */
@@ -489,6 +511,15 @@ export const ALL_MODELS: Record<string, ModelInfo[]> = {
   codex: CODEX_MODELS,
   hermes: HERMES_MODELS,
 };
+/**
+ * AI provider information
+ */
+export interface ProviderInfo {
+  id: string;
+  label: string;
+  icon: string;
+  enabled: boolean;
+}
 
 /**
  * AI provider information
@@ -510,7 +541,6 @@ export const AVAILABLE_PROVIDERS: ProviderInfo[] = [
   { id: 'gemini', label: 'Gemini Cli', icon: 'codicon-terminal', enabled: false },
   { id: 'opencode', label: 'OpenCode', icon: 'codicon-terminal', enabled: false },
 ];
-
 /**
  * Claude models that support adaptive thinking with effort parameter.
  * Based on: https://code.claude.com/docs/en/model-config#adjust-effort-level

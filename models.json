@@ -1,19 +1,24 @@
 {
   "claude": [
-    {"id": "claude-sonnet-4-6", "label": "Sonnet 4.6", "description": "Sonnet 4.6 · Use the default model"},
-    {"id": "claude-opus-4-7",  "label": "Opus 4.7",  "description": "Opus 4.7 · Latest and most capable"},
-    {"id": "claude-opus-4-6",  "label": "Opus 4.6",  "description": "Opus 4.6 for long sessions"},
-    {"id": "claude-haiku-4-5", "label": "Haiku 4.5", "description": "Haiku 4.5 · Fastest for quick answers"}
+    {"id": "copilot-claude-sonnet-4-6", "label": "Sonnet 4.6", "description": "GitHub Copilot · ctx: 200K · reasoning: low/medium/high"},
+    {"id": "copilot-claude-opus-4-7",   "label": "Opus 4.7",  "description": "GitHub Copilot · ctx: 200K · reasoning: medium"},
+    {"id": "copilot-claude-haiku-4-5",  "label": "Haiku 4.5", "description": "GitHub Copilot · ctx: 200K"},
+    {"id": "copilot-claude-sonnet-4-5", "label": "Sonnet 4.5", "description": "GitHub Copilot · ctx: 200K"},
+    {"id": "deepseek-v4-pro",           "label": "DeepSeek V4 Pro",  "description": "DeepSeek API · ctx: 1M · reasoning: low/medium/high/max · 1M: yes"},
+    {"id": "deepseek-v4-flash",         "label": "DeepSeek V4 Flash","description": "DeepSeek API · ctx: 1M · reasoning: low/medium/high/max · 1M: yes"},
+    {"id": "claude-opus-4-7",           "label": "Opus 4.7",   "description": "Anthropic API · ctx: 1M · reasoning: medium · 1M: yes"},
+    {"id": "claude-sonnet-4-6",         "label": "Sonnet 4.6", "description": "Anthropic API · ctx: 1M · reasoning: low/medium/high · 1M: yes"},
+    {"id": "claude-haiku-4-5",          "label": "Haiku 4.5",  "description": "Anthropic API · ctx: 200K"},
+    {"id": "claude-sonnet-4-5",         "label": "Sonnet 4.5", "description": "Anthropic API · ctx: 200K"}
   ],
   "codex": [
-    {"id": "gpt-5.5",            "label": "GPT-5.5",             "description": "Latest frontier model with stronger capabilities."},
-    {"id": "gpt-5.4",            "label": "GPT-5.4",             "description": "Latest frontier model with enhanced capabilities."},
-    {"id": "gpt-5.2-codex",      "label": "GPT-5.2-Codex",       "description": "Frontier agentic coding model."},
-    {"id": "gpt-5.1-codex-max",  "label": "GPT-5.1-Codex-Max",   "description": "Codex-optimized flagship for deep and fast reasoning."},
-    {"id": "gpt-5.4-mini",       "label": "GPT-5.4-Mini",        "description": "Smaller frontier agentic coding model."},
-    {"id": "gpt-5.3-codex",      "label": "GPT-5.3-Codex",       "description": "Latest frontier agentic coding model with enhanced capabilities."},
-    {"id": "gpt-5.3-codex-spark","label": "GPT-5.3-Codex-Spark", "description": "Ultra-fast coding model."},
-    {"id": "gpt-5.2",            "label": "GPT-5.2",             "description": "Optimized for professional work and long-running agents."},
-    {"id": "gpt-5.1-codex-mini", "label": "GPT-5.1-Codex-Mini",  "description": "Optimized for Codex. Cheaper, faster, but less capable."}
+    {"id": "copilot-gpt-5.2-codex", "label": "GPT 5.2 Codex", "description": "GitHub Copilot · ctx: 400K"},
+    {"id": "copilot-gpt-5.3-codex", "label": "GPT 5.3 Codex", "description": "GitHub Copilot · ctx: 400K"},
+    {"id": "copilot-gpt-5.4",       "label": "GPT 5.4",       "description": "GitHub Copilot · ctx: 400K"},
+    {"id": "copilot-gpt-5.4-mini",  "label": "GPT 5.4 Mini",  "description": "GitHub Copilot · ctx: 400K"},
+    {"id": "copilot-gpt-5.5",       "label": "GPT 5.5",       "description": "GitHub Copilot · ctx: 400K"},
+    {"id": "copilot-gpt-5-mini",    "label": "GPT 5 Mini",    "description": "GitHub Copilot · ctx: 400K"},
+    {"id": "deepseek-v4-pro",       "label": "DeepSeek V4 Pro","description": "DeepSeek API · ctx: 1M · reasoning: low/medium/high/max"},
+    {"id": "deepseek-v4-flash",     "label": "DeepSeek V4 Flash","description": "DeepSeek API · ctx: 1M · reasoning: low/medium/high/max"}
   ]
 }
