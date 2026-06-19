@@ -38,7 +38,13 @@ public final class JBCefBrowserFactory {
      *
      * @return a JBCefBrowser instance
      */
+    private static final String JCEF_CACHE_DIR = "jcef_cache_cch";
+
     public static JBCefBrowser create() {
+        // Isolate JCEF cache from original CC GUI to prevent
+        // shared localStorage, cookies, and dialogs between plugins.
+        System.setProperty("ide.browser.jcef.cacheDirSuffix", JCEF_CACHE_DIR);
+
         boolean isOffScreenRendering = determineOsrMode();
         boolean isDevMode = PlatformUtils.isPluginDevMode();
         LOG.info("Creating JBCefBrowser with OSR=" + isOffScreenRendering

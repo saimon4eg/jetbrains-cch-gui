@@ -1,5 +1,47 @@
 import ReactDOM from 'react-dom/client';
 import App from './App';
+
+// ── CCH localStorage namespace ──────────────────────────────────────────
+// Both CCH GUI and original CC GUI share the same JCEF Chromium instance.
+// Without namespacing, they share localStorage — causing dialog leakage,
+// settings corruption, and cross-plugin state interference.
+//
+// This proxy transparently prefixes every getItem/setItem/removeItem with
+// 'cch_' so our plugin has its own isolated storage namespace while the
+// original CC GUI continues using unprefixed keys in its own webview context.
+// ─────────────────────────────────────────────────────────────────────────
+(function namespaceLocalStorage() {
+  const PREFIX = 'cch_';
+  const raw = window.localStorage;
+  const handler: Record<string, unknown> = {
+    get(_t: unknown, prop: string | symbol) {
+      if (prop === 'getItem')    return (k: string)        => raw.getItem(PREFIX + k);
+      if (prop === 'setItem')    return (k: string, v: string) => raw.setItem(PREFIX + k, v);
+      if (prop === 'removeItem') return (k: string)        => raw.removeItem(PREFIX + k);
+      if (prop === 'clear') {
+        return () => {
+          for (let i = raw.length - 1; i >= 0; i--) {
+            const k = raw.key(i);
+            if (k && k.startsWith(PREFIX)) raw.removeItem(k);
+          }
+        };
+      }
+      if (prop === 'length') {
+        let c = 0;
+        for (let i = 0; i < raw.length; i++)
+          if (raw.key(i)?.startsWith(PREFIX)) c++;
+        return c;
+      }
+      return undefined;
+    },
+  };
+  Object.defineProperty(window, 'localStorage', {
+    value: new Proxy(raw, handler as ProxyHandler<Storage>),
+    writable: false,
+    configurable: false,
+  });
+})();
+// ── end namespace ───────────────────────────────────────────────────────
 import ErrorBoundary from './components/ErrorBoundary';
 import { MessagesProvider } from './contexts/MessagesContext';
 import { SessionProvider } from './contexts/SessionContext';
