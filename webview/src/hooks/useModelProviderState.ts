@@ -5,6 +5,7 @@ import {
   apply1MContextSuffix,
   normalizeClaudeModelId,
   strip1MContextSuffix,
+  HERMES_MODELS,
 } from '../components/ChatInputBox/types';
 import type { PermissionMode } from '../components/ChatInputBox/types';
 import { isSpecialProviderId } from '../types/provider';
@@ -38,6 +39,9 @@ export interface UseModelProviderStateOptions {
 export function useModelProviderState({ addToast, t }: UseModelProviderStateOptions) {
   // ── Cross-slice state owned by the orchestrator ──
   const [currentProvider, setCurrentProvider] = useState('claude');
+  const [selectedHermesModel, setSelectedHermesModel] = useState(
+    HERMES_MODELS.find(m => m.id === 'deepseek-v4-pro')?.id ?? HERMES_MODELS[0]?.id ?? 'deepseek-v4-pro'
+  );
   const [permissionMode, setPermissionMode] = useState<PermissionMode>('bypassPermissions');
 
   // External-facing ref so window callbacks can read the latest provider
@@ -69,6 +73,7 @@ export function useModelProviderState({ addToast, t }: UseModelProviderStateOpti
     setCurrentProvider,
     setSelectedClaudeModel,
     setSelectedCodexModel,
+    setSelectedHermesModel,
     setClaudePermissionMode,
     setCodexPermissionMode,
     setPermissionMode,
@@ -77,6 +82,7 @@ export function useModelProviderState({ addToast, t }: UseModelProviderStateOpti
     currentProvider,
     selectedClaudeModel,
     selectedCodexModel,
+    selectedHermesModel,
     claudePermissionMode,
     codexPermissionMode,
     longContextEnabled,
@@ -84,7 +90,11 @@ export function useModelProviderState({ addToast, t }: UseModelProviderStateOpti
   });
 
   // ── Computed values ──
-  const selectedModel = currentProvider === 'codex' ? selectedCodexModel : selectedClaudeModel;
+  const selectedModel = currentProvider === 'codex'
+    ? selectedCodexModel
+    : currentProvider === 'hermes'
+    ? selectedHermesModel
+    : selectedClaudeModel;
   const currentSdkInstalled = useMemo(
     () => isSdkInstalled(currentProvider),
     [isSdkInstalled, currentProvider],
@@ -113,8 +123,11 @@ export function useModelProviderState({ addToast, t }: UseModelProviderStateOpti
     } else if (currentProvider === 'codex') {
       setSelectedCodexModel(modelId);
       sendBridgeEvent('set_model', modelId);
+    } else if (currentProvider === 'hermes') {
+      setSelectedHermesModel(modelId);
+      sendBridgeEvent('set_model', modelId);
     }
-  }, [currentProvider, longContextEnabled, setSelectedClaudeModel, setSelectedCodexModel]);
+  }, [currentProvider, longContextEnabled, setSelectedClaudeModel, setSelectedCodexModel, setSelectedHermesModel]);
 
   const handleProviderSelect = useCallback((providerId: string) => {
     setCurrentProvider(providerId);
@@ -128,6 +141,8 @@ export function useModelProviderState({ addToast, t }: UseModelProviderStateOpti
 
     const newModel = providerId === 'codex'
       ? selectedCodexModel
+      : providerId === 'hermes'
+      ? selectedHermesModel
       : apply1MContextSuffix(selectedClaudeModel, longContextEnabled);
     sendBridgeEvent('set_model', newModel);
   }, [
@@ -135,6 +150,7 @@ export function useModelProviderState({ addToast, t }: UseModelProviderStateOpti
     codexPermissionMode,
     selectedCodexModel,
     selectedClaudeModel,
+    selectedHermesModel,
     longContextEnabled,
   ]);
 
@@ -192,6 +208,7 @@ export function useModelProviderState({ addToast, t }: UseModelProviderStateOpti
     currentProvider, setCurrentProvider,
     permissionMode, setPermissionMode,
     selectedModel,
+    selectedHermesModel, setSelectedHermesModel,
     currentSdkInstalled,
     currentProviderRef,
     handleModeSelect,

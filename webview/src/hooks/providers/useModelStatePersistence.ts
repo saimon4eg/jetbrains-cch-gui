@@ -3,6 +3,7 @@ import { sendBridgeEvent } from '../../utils/bridge';
 import {
   CLAUDE_MODELS,
   CODEX_MODELS,
+  HERMES_MODELS,
   getClaudeReasoningLevels,
   isValidPermissionMode,
   normalizeClaudeModelId,
@@ -32,6 +33,7 @@ export interface UseModelStatePersistenceOptions {
   setCurrentProvider: (value: string) => void;
   setSelectedClaudeModel: (value: string) => void;
   setSelectedCodexModel: (value: string) => void;
+  setSelectedHermesModel?: (value: string) => void;
   setClaudePermissionMode: (value: PermissionMode) => void;
   setCodexPermissionMode: (value: PermissionMode) => void;
   setPermissionMode: (value: PermissionMode) => void;
@@ -41,6 +43,7 @@ export interface UseModelStatePersistenceOptions {
   currentProvider: string;
   selectedClaudeModel: string;
   selectedCodexModel: string;
+  selectedHermesModel?: string;
   claudePermissionMode: PermissionMode;
   codexPermissionMode: PermissionMode;
   longContextEnabled: boolean;
@@ -62,6 +65,7 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
     setCurrentProvider,
     setSelectedClaudeModel,
     setSelectedCodexModel,
+    setSelectedHermesModel,
     setClaudePermissionMode,
     setCodexPermissionMode,
     setPermissionMode,
@@ -70,6 +74,7 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
     currentProvider,
     selectedClaudeModel,
     selectedCodexModel,
+    selectedHermesModel,
     claudePermissionMode,
     codexPermissionMode,
     longContextEnabled,
@@ -87,6 +92,9 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
       const savedCodexCustomModels = getCustomModels('codex-custom-models');
       let restoredClaudeModel = (savedClaudeCustomModels[0]?.id ?? CLAUDE_MODELS[0].id);
       let restoredCodexModel = (savedCodexCustomModels[0]?.id ?? CODEX_MODELS[0].id);
+      let restoredHermesModel = HERMES_MODELS.find(m => m.id === 'deepseek-v4-pro')?.id
+        ?? HERMES_MODELS[0]?.id
+        ?? 'deepseek-v4-pro';
       let restoredClaudePermissionMode: PermissionMode = 'bypassPermissions';
       let restoredCodexPermissionMode: PermissionMode = 'default';
       let restoredLongContextEnabled = true;
@@ -136,6 +144,15 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
           restoredCodexModel = state.codexModel;
           setSelectedCodexModel(state.codexModel);
         }
+
+        if (
+          state.hermesModel &&
+          typeof state.hermesModel === 'string' &&
+          HERMES_MODELS.find(m => m.id === state.hermesModel)
+        ) {
+          restoredHermesModel = state.hermesModel;
+          setSelectedHermesModel?.(state.hermesModel);
+        }
       }
 
       if (!modelSupports1MContext(restoredClaudeModel)) {
@@ -166,6 +183,8 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
           sendBridgeEvent('set_provider', restoredProvider);
           const modelToSync = restoredProvider === 'codex'
             ? restoredCodexModel
+            : restoredProvider === 'hermes'
+            ? restoredHermesModel
             : apply1MContextSuffix(restoredClaudeModel, restoredLongContextEnabled);
           sendBridgeEvent('set_model', modelToSync);
           sendBridgeEvent('set_mode', initialPermissionMode);
@@ -191,6 +210,7 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
         provider: currentProvider,
         claudeModel: selectedClaudeModel,
         codexModel: selectedCodexModel,
+        hermesModel: selectedHermesModel,
         claudePermissionMode,
         codexPermissionMode,
         longContextEnabled,
@@ -203,6 +223,7 @@ export function useModelStatePersistence(options: UseModelStatePersistenceOption
     currentProvider,
     selectedClaudeModel,
     selectedCodexModel,
+    selectedHermesModel,
     claudePermissionMode,
     codexPermissionMode,
     longContextEnabled,
