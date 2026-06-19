@@ -109,7 +109,11 @@ def model_label(model_id: str) -> str:
         else:
             result_parts.append(p.capitalize())
         i += 1
-    return " ".join(result_parts)
+    label = " ".join(result_parts)
+    # Add proxy indicator for copilot- prefixed models
+    if model_id.startswith("copilot-"):
+        label = f"{label} (proxy)"
+    return label
 
 
 def main():

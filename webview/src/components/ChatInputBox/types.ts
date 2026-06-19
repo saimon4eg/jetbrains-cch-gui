@@ -425,51 +425,51 @@ export const AVAILABLE_MODELS = CLAUDE_MODELS;
 export const HERMES_MODELS: ModelInfo[] = [
   {
     id: 'copilot-claude-haiku-4-5',
-    label: 'Claude Haiku 4.5',
+    label: 'Claude Haiku 4.5 (proxy)',
   },
   {
     id: 'copilot-claude-opus-4-7',
-    label: 'Claude Opus 4.7',
+    label: 'Claude Opus 4.7 (proxy)',
   },
   {
     id: 'copilot-claude-sonnet-4-5',
-    label: 'Claude Sonnet 4.5',
+    label: 'Claude Sonnet 4.5 (proxy)',
   },
   {
     id: 'copilot-claude-sonnet-4-6',
-    label: 'Claude Sonnet 4.6',
+    label: 'Claude Sonnet 4.6 (proxy)',
   },
   {
     id: 'copilot-gpt-4o',
-    label: 'GPT 4o',
+    label: 'GPT 4o (proxy)',
   },
   {
     id: 'copilot-gpt-4o-mini',
-    label: 'GPT 4o Mini',
+    label: 'GPT 4o Mini (proxy)',
   },
   {
     id: 'copilot-gpt-5-mini',
-    label: 'GPT 5 Mini',
+    label: 'GPT 5 Mini (proxy)',
   },
   {
     id: 'copilot-gpt-5.2-codex',
-    label: 'GPT 5.2 Codex',
+    label: 'GPT 5.2 Codex (proxy)',
   },
   {
     id: 'copilot-gpt-5.3-codex',
-    label: 'GPT 5.3 Codex',
+    label: 'GPT 5.3 Codex (proxy)',
   },
   {
     id: 'copilot-gpt-5.4',
-    label: 'GPT 5.4',
+    label: 'GPT 5.4 (proxy)',
   },
   {
     id: 'copilot-gpt-5.4-mini',
-    label: 'GPT 5.4 Mini',
+    label: 'GPT 5.4 Mini (proxy)',
   },
   {
     id: 'copilot-gpt-5.5',
-    label: 'GPT 5.5',
+    label: 'GPT 5.5 (proxy)',
   },
   {
     id: 'deepseek-v4-flash',
@@ -481,6 +481,7 @@ export const HERMES_MODELS: ModelInfo[] = [
   },
 ];
 // END_HERMES_MODELS
+
 
 
 export const ALL_MODELS: Record<string, ModelInfo[]> = {
