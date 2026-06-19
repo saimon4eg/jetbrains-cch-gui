@@ -30,7 +30,7 @@ checkstyle {
 }
 
 group = 'com.github.idea-cch-gui'
-version = '0.1.5'
+version = '0.1.6'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

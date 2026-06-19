@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-Populate CCH GUI models database from models.json and Hermes config.
+Sync CCH GUI models from authoritative sources.
 
-Reads:
-  models.json          — Claude, Codex, and Hermes model definitions
-  ~/.hermes/config.yaml — Hermes provider configuration (autoritative source)
+Sources:
+  models.json           — Claude & Codex models (committed, static)
+  ~/.hermes/config.yaml — Hermes models (user's actual config)
 
 Generates:
-  - TypeScript `HERMES_MODELS` constant for webview/src/components/ChatInputBox/types.ts
-  - Logs model counts per provider
+  webview/src/components/ChatInputBox/types.ts — HERMES_MODELS from config.yaml
 
-Usage: python3 sync_models.py [--check] [--write]
-  --check   Compare models.json with Hermes config, report differences
-  --write   Update TypeScript source file with models from models.json
+Usage:
+  python3 sync_models.py               # print summary
+  python3 sync_models.py --write       # update types.ts with HERMES_MODELS
+  python3 sync_models.py --check       # compare with config, report diffs
 """
 
 import json
@@ -24,127 +24,171 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 MODELS_JSON = SCRIPT_DIR / "models.json"
 TYPES_TS = SCRIPT_DIR / "webview" / "src" / "components" / "ChatInputBox" / "types.ts"
 
-# ---------------------- CLI ----------------------
-
-def main():
-    check_mode = "--check" in sys.argv
-    write_mode = "--write" in sys.argv
-
-    if not MODELS_JSON.exists():
-        print(f"ERROR: {MODELS_JSON} not found. Create it first.", file=sys.stderr)
-        sys.exit(1)
-
-    models = json.loads(MODELS_JSON.read_text())
-
-    if check_mode:
-        check_models(models)
-    if write_mode:
-        write_models(models)
-    if not check_mode and not write_mode:
-        print_summary(models)
+# Model config keys that are NOT model names
+CONFIG_KEYS = {"context_length", "discover_models", "default_model", "transport",
+               "api", "api_key", "name"}
 
 
-# ---------------------- Check ----------------------
-
-def check_models(models: dict):
-    """Compare models.json with actual Hermes config."""
-    hermes_config_models = load_hermes_models()
-    json_hermes = {m["id"] for m in models.get("hermes", [])}
-
-    missing_in_json = hermes_config_models - json_hermes
-    missing_in_config = json_hermes - hermes_config_models
-
-    if missing_in_json:
-        print(f"MISSING in models.json: {missing_in_json}")
-    if missing_in_config:
-        print(f"NOT in Hermes config: {missing_in_config}")
-    if not missing_in_json and not missing_in_config:
-        print("✓ models.json matches Hermes config")
+def load_models_json():
+    with open(MODELS_JSON) as f:
+        return json.load(f)
 
 
-# ---------------------- Write ----------------------
-
-def write_models(models: dict):
-    """Update types.ts with HERMES_MODELS constant."""
-    if not TYPES_TS.exists():
-        print(f"ERROR: {TYPES_TS} not found", file=sys.stderr)
-        sys.exit(1)
-
-    ts_content = TYPES_TS.read_text()
-    hermes_entries = models.get("hermes", [])
-    items = []
-    for m in hermes_entries:
-        items.append(f"""  {{
-    id: '{m['id']}',
-    label: '{m['label']}',
-    description: '{m['label']} · context: {m['context']}',
-  }}""")
-
-    separator = ",\n"
-    new_block = f"""/**
- * Hermes model list (populated from models.json via sync_models.py)
- */
-export const HERMES_MODELS: ModelInfo[] = [
-{separator.join(items)}
-];"""
-
-    # Replace existing HERMES_MODELS block if present
-    marker = "/**\n * Hermes model list"
-    if marker in ts_content:
-        # Find start and end
-        start = ts_content.index(marker)
-        rest = ts_content[start:]
-        end_idx = rest.index("];") + 2
-        ts_content = ts_content[:start] + new_block + ts_content[start + end_idx:]
-    else:
-        # Insert after CODEX_MODELS
-        marker2 = "export const CODEX_MODELS"
-        idx = ts_content.index(marker2)
-        end_idx = ts_content.index("];", idx) + 2
-        ts_content = ts_content[:end_idx + 1] + "\n" + new_block + "\n" + ts_content[end_idx + 1:]
-
-    TYPES_TS.write_text(ts_content)
-    print(f"✓ Wrote {len(hermes_entries)} Hermes models to {TYPES_TS}")
-
-
-# ---------------------- Hermes config parser ----------------------
-
-def load_hermes_models() -> set[str]:
-    """Extract model names from ~/.hermes/config.yaml."""
+def load_hermes_config_models() -> list[dict]:
+    """Extract model names from ~/.hermes/config.yaml providers.models section."""
     config_path = Path.home() / ".hermes" / "config.yaml"
     if not config_path.exists():
-        return set()
+        return []
 
-    models = set()
-    with open(config_path) as f:
-        in_provider = False
-        in_models = False
-        for line in f:
-            if line.startswith("providers:"):
-                in_provider = True
-                continue
-            if in_provider and not line.startswith(" ") and line.strip():
-                in_provider = False
-                in_models = False
-            if in_provider and line.startswith("  "):
-                if line.strip().endswith(":"):
-                    in_models = line.strip().rstrip(":") == "models"
-                elif in_models and ":" in line:
-                    model_name = line.strip().split(":")[0].strip()
-                    models.add(model_name)
+    model_ids = set()
+    try:
+        with open(config_path) as f:
+            for line in f:
+                # Model lines: "      model-name:" (6-space indent under models:)
+                if line.startswith("      ") and ":" in line and not line.strip().endswith(":"):
+                    continue  # key: value — skip (context_length, etc.)
+                if line.startswith("      ") and line.strip().endswith(":"):
+                    model_id = line.strip().rstrip(":")
+                    if model_id not in CONFIG_KEYS and not model_id.startswith("$"):
+                        model_ids.add(model_id)
+    except Exception as e:
+        print(f"ERROR reading config: {e}", file=sys.stderr)
+        return []
+
+    models = [{"id": mid} for mid in sorted(model_ids)]
     return models
 
 
-# ---------------------- Summary ----------------------
+def model_label(model_id: str) -> str:
+    """Generate a human-readable label from model ID."""
+    import re
+    # Remove copilot- prefix
+    name = model_id.replace("copilot-", "")
+    # Split on hyphens, convert version-like segments with dots,
+    # other segments with spaces
+    parts = name.split("-")
+    result_parts = []
+    i = 0
+    while i < len(parts):
+        p = parts[i]
+        pl = p.lower()
+        # Check if this and next part form a version (e.g. "4" + "5" → "4.5")
+        if i + 1 < len(parts) and p.isdigit() and parts[i+1].replace(".","").isdigit():
+            result_parts.append(f"{p}.{parts[i+1]}")
+            i += 2
+            continue
+        # Capitalize per known words
+        if pl == "deepseek":
+            result_parts.append("DeepSeek")
+        elif pl == "v4":
+            result_parts.append("V4")
+        elif pl == "gpt":
+            result_parts.append("GPT")
+        elif pl in ("4o", "4o-mini"):
+            result_parts.append(pl)
+        elif pl == "haiku":
+            result_parts.append("Haiku")
+        elif pl == "sonnet":
+            result_parts.append("Sonnet")
+        elif pl == "opus":
+            result_parts.append("Opus")
+        elif pl == "claude":
+            result_parts.append("Claude")
+        elif pl == "flash":
+            result_parts.append("Flash")
+        elif pl == "pro":
+            result_parts.append("Pro")
+        elif pl == "codex":
+            result_parts.append("Codex")
+        elif pl == "mini":
+            result_parts.append("Mini")
+        elif pl == "max":
+            result_parts.append("Max")
+        elif pl == "spark":
+            result_parts.append("Spark")
+        else:
+            result_parts.append(p.capitalize())
+        i += 1
+    return " ".join(result_parts)
 
-def print_summary(models: dict):
-    """Print model summary per provider."""
-    hermes_config_models = load_hermes_models()
-    json_hermes = set(m["id"] for m in models.get("hermes", []))
-    default = models.get("default", "")
 
-    print(f"Hermes config models: {len(hermes_config_models)}")
-    print(f"models.json models:  {len(json_hermes)}")
-    print(f"Default: {default}")
-    print()
-    print("Use --check to verify, --write to update TypeScript")
+def main():
+    check = "--check" in sys.argv
+    write = "--write" in sys.argv
+
+    mj = load_models_json()
+    hermes_models = load_hermes_config_models()
+
+    if check:
+        existing_ids = set()
+        if TYPES_TS.exists():
+            ts = TYPES_TS.read_text()
+            if "HERMES_MODELS" in ts:
+                start = ts.index("HERMES_MODELS: ModelInfo[] = [")
+                block = ts[start:]
+                end_idx = block.index("];")
+                block = block[:end_idx]
+                for line in block.split("\n"):
+                    line = line.strip()
+                    if line.startswith("id: '") and line.endswith("'"):
+                        existing_ids.add(line[5:-1])
+        config_ids = {m["id"] for m in hermes_models}
+        if config_ids == existing_ids:
+            print("OK types.ts == config.yaml")
+        else:
+            if config_ids - existing_ids:
+                print(f"MISSING: {config_ids - existing_ids}")
+            if existing_ids - config_ids:
+                print(f"EXTRA: {existing_ids - config_ids}")
+
+    if write:
+        lines = []
+        lines.append("/**")
+        lines.append(" * Hermes model list — auto-generated by sync_models.py from ~/.hermes/config.yaml.")
+        lines.append(" * DO NOT EDIT. Run: python3 sync_models.py --write")
+        lines.append(" */")
+        lines.append("export const HERMES_MODELS: ModelInfo[] = [")
+        for m in hermes_models:
+            label = model_label(m["id"])
+            lines.append("  {")
+            lines.append(f"    id: '{m['id']}',")
+            lines.append(f"    label: '{label}',")
+            lines.append("  },")
+        lines.append("];")
+        lines.append("// END_HERMES_MODELS")
+        lines.append("")  # blank line after the block
+
+        content = TYPES_TS.read_text()
+        marker = "/**\n * Hermes model list — auto-generated"
+        end_marker = "// END_HERMES_MODELS"
+        if marker in content and end_marker in content:
+            start = content.index(marker)
+            end = content.index(end_marker) + len(end_marker) + 1  # +1 for \n
+            new_block = "\n".join(lines) + "\n"
+            content = content[:start] + new_block + content[end:]
+        elif "HERMES_MODELS" in content:
+            # Old hardcoded block — replace
+            start = content.index("/**\n * Hermes model list")
+            end = content.index("];\n", start) + 3
+            new_block = "\n".join(lines)
+            content = content[:start] + new_block + content[end:]
+        else:
+            # Insert after CODEX_MODELS
+            mark = "export const CODEX_MODELS"
+            idx = content.index(mark)
+            cod_end = content.index("];\n", idx) + 3
+            new_block = "\n\n" + "\n".join(lines) + "\n"
+            content = content[:cod_end] + new_block + content[cod_end:]
+
+        TYPES_TS.write_text(content)
+        print(f"OK wrote {len(hermes_models)} Hermes models from config.yaml")
+
+    if not check and not write:
+        print(f"Claude: {len(mj['claude'])} (models.json)")
+        print(f"Codex:  {len(mj['codex'])} (models.json)")
+        print(f"Hermes: {len(hermes_models)} (~/.hermes/config.yaml)")
+        print("Options: --check  --write")
+
+
+if __name__ == "__main__":
+    main()

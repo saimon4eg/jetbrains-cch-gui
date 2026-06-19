@@ -44,19 +44,6 @@ const DEFAULT_MODEL_MAP: Record<string, ModelInfo> = AVAILABLE_MODELS.reduce(
 );
 
 const MODEL_LABEL_KEYS: Record<string, string> = {
-  'deepseek-v4-pro': 'models.hermes.deepseekV4Pro.label',
-  'deepseek-v4-flash': 'models.hermes.deepseekV4Flash.label',
-  'copilot-claude-sonnet-4-6': 'models.hermes.copilotClaudeSonnet46.label',
-  'copilot-claude-opus-4-7': 'models.hermes.copilotClaudeOpus47.label',
-  'copilot-claude-haiku-4-5': 'models.hermes.copilotClaudeHaiku45.label',
-  'copilot-claude-sonnet-4-5': 'models.hermes.copilotClaudeSonnet45.label',
-  'copilot-gpt-5.5': 'models.hermes.copilotGpt55.label',
-  'copilot-gpt-5.4': 'models.hermes.copilotGpt54.label',
-  'copilot-gpt-5.4-mini': 'models.hermes.copilotGpt54mini.label',
-  'copilot-gpt-5.3-codex': 'models.hermes.copilotGpt53codex.label',
-  'copilot-gpt-5.2-codex': 'models.hermes.copilotGpt52codex.label',
-  'copilot-gpt-5-mini': 'models.hermes.copilotGpt5mini.label',
-  'copilot-gpt-4o': 'models.hermes.copilotGpt4o.label',
   'claude-sonnet-4-6': 'models.claude.sonnet46.label',
   'claude-opus-4-7': 'models.claude.opus46.label',
   'claude-opus-4-6': 'models.claude.opus46_1m.label',
@@ -88,19 +75,6 @@ const MODEL_DESCRIPTION_KEYS: Record<string, string> = {
   'gpt-5.3-codex-spark': 'models.codex.gpt53codexSpark.description',
   'gpt-5.2': 'models.codex.gpt52.description',
   'gpt-5.1-codex-mini': 'models.codex.gpt51codexMini.description',
-  'deepseek-v4-pro': 'models.hermes.deepseekV4Pro.description',
-  'deepseek-v4-flash': 'models.hermes.deepseekV4Flash.description',
-  'copilot-claude-sonnet-4-6': 'models.hermes.copilotClaudeSonnet46.description',
-  'copilot-claude-opus-4-7': 'models.hermes.copilotClaudeOpus47.description',
-  'copilot-claude-haiku-4-5': 'models.hermes.copilotClaudeHaiku45.description',
-  'copilot-claude-sonnet-4-5': 'models.hermes.copilotClaudeSonnet45.description',
-  'copilot-gpt-5.5': 'models.hermes.copilotGpt55.description',
-  'copilot-gpt-5.4': 'models.hermes.copilotGpt54.description',
-  'copilot-gpt-5.4-mini': 'models.hermes.copilotGpt54mini.description',
-  'copilot-gpt-5.3-codex': 'models.hermes.copilotGpt53codex.description',
-  'copilot-gpt-5.2-codex': 'models.hermes.copilotGpt52codex.description',
-  'copilot-gpt-5-mini': 'models.hermes.copilotGpt5mini.description',
-  'copilot-gpt-4o': 'models.hermes.copilotGpt4o.description',
 };
 
 /**
