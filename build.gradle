@@ -572,5 +572,16 @@ tasks.named('buildPlugin') {
 
             delete(tempDir)
         }
+}
+
+// ── Release tasks ────────────────────────────────────────────────────────
+
+tasks.create('createRelease', Exec) {
+    dependsOn('buildPlugin')
+    workingDir projectDir
+    commandLine 'bash', 'scripts/release.sh'
+    doFirst {
+        logger.lifecycle "Creating GitHub Release for ${project.version}..."
     }
+}
 }
