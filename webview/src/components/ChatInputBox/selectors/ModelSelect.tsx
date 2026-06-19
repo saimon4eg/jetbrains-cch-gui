@@ -44,6 +44,7 @@ const DEFAULT_MODEL_MAP: Record<string, ModelInfo> = AVAILABLE_MODELS.reduce(
 );
 
 const MODEL_LABEL_KEYS: Record<string, string> = {
+  'deepseek-v4-pro': 'models.hermes.deepseekV4Pro.label',
   'claude-sonnet-4-6': 'models.claude.sonnet46.label',
   'claude-opus-4-7': 'models.claude.opus46.label',
   'claude-opus-4-6': 'models.claude.opus46_1m.label',

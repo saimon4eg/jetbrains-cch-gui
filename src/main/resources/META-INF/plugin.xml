@@ -1,17 +1,18 @@
 <idea-plugin>
-    <id>com.github.idea-claude-code-gui</id>
-    <name>CC GUI（Claude or Codex）</name>
+    <id>com.github.idea-cch-gui</id>
+    <name>CCH GUI (Claude · Codex · Hermes)</name>
     <vendor>MossX</vendor>
 
     <!-- Resource bundle for i18n -->
     <resource-bundle>messages.ClaudeCodeGuiBundle</resource-bundle>
 
     <description><![CDATA[
-        <h2>Dual-engine GUI for Claude Code and Codex - MIT 100% Open Source</h2>
-        <h2>Claude Code 和 Codex 的双引擎GUI MIT 100%开源产品</h2>
+        <h2>Triple-engine GUI: Claude Code · Codex · Hermes Agent - MIT 100% Open Source</h2>
+        <h2>Claude Code · Codex · Hermes Agent 三引擎GUI MIT 100%开源产品</h2>
         <ul>
-            <li><strong>Claude Code</strong> Anthropic 官方 AI 编程助手（支持 Opus 4.6 等多模型）</li>
+            <li><strong>Claude Code</strong> Anthropic 官方 AI 编程助手（支持 Opus 4.7 等多模型）</li>
             <li><strong>OpenAI Codex</strong> - OpenAI 强大的代码生成引擎</li>
+            <li><strong>Hermes Agent</strong> - Nous Research AI agent with full agent loop (tools, thinking, memory)</li>
         </ul>
 
         <p><strong>Connection &amp; proxy disclosure / 连接与代理说明：</strong></p>
@@ -48,12 +49,12 @@
 
         <h2>使用方法</h2>
         <ul>
-            <li>从右侧边栏打开 CC GUI 工具窗口</li>
+            <li>从右侧边栏打开 CCH GUI 工具窗口</li>
             <li>选中代码后使用 <kbd>Ctrl+Alt+K</kbd>（Win/Linux）或 <kbd>Cmd+Alt+K</kbd>（Mac）发送给 AI</li>
             <li>即时获得 AI 驱动的代码辅助和智能建议</li>
         </ul>
 
-        <p><em>Keywords: Claude, Claude Code, Codex, OpenCode, Gemini, Code Generation, AI Coding</em></p>
+        <p><em>Keywords: Claude, Claude Code, Codex, Hermes, Hermes Agent, OpenCode, Gemini, Code Generation, AI Coding</em></p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
@@ -65,34 +66,34 @@
     <depends optional="true" config-file="python-features.xml">com.intellij.modules.python</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <!-- CC GUI tool window (includes history feature) -->
-        <toolWindow id="CCG"
+        <!-- CCH GUI tool window (includes history feature) -->
+        <toolWindow id="CCHG"
                     anchor="right"
-                    factoryClass="com.github.claudecodegui.ui.toolwindow.ClaudeSDKToolWindow"
+                    factoryClass="com.github.cchgui.ui.toolwindow.ClaudeSDKToolWindow"
                     icon="/icons/cc-gui-icon.svg"
                     canCloseContents="true"/>
 
         <!-- Pre-extract AI Bridge on project open to avoid EDT freeze -->
-        <postStartupActivity implementation="com.github.claudecodegui.startup.BridgePreloader"/>
+        <postStartupActivity implementation="com.github.cchgui.startup.BridgePreloader"/>
 
         <!-- Cleanup old ai-bridge cache when plugin version changes -->
-        <postStartupActivity implementation="com.github.claudecodegui.startup.PluginUpdateListener"/>
+        <postStartupActivity implementation="com.github.cchgui.startup.PluginUpdateListener"/>
 
         <!-- Monitor Run/Debug Service Output -->
-        <postStartupActivity implementation="com.github.claudecodegui.service.RunConfigMonitorService"/>
+        <postStartupActivity implementation="com.github.cchgui.service.RunConfigMonitorService"/>
 
         <!-- StatusBar widget for task notification -->
         <statusBarWidgetFactory id="ClaudeStatusBarWidget"
-                                implementation="com.github.claudecodegui.notifications.ClaudeStatusBarWidget$Factory"/>
+                                implementation="com.github.cchgui.notifications.ClaudeStatusBarWidget$Factory"/>
 
         <!-- Notification group for DevTools and other balloon notifications -->
-        <notificationGroup id="CC GUI Notifications" displayType="BALLOON"/>
+        <notificationGroup id="CCH GUI Notifications" displayType="BALLOON"/>
     </extensions>
 
     <actions>
-        <!-- Action to send selected code to CC GUI -->
-        <action id="ClaudeCodeGUI.SendSelectionToTerminalAction"
-                class="com.github.claudecodegui.action.editor.SendSelectionToTerminalAction"
+        <!-- Action to send selected code to CCH GUI -->
+        <action id="CchGUI.SendSelectionToTerminalAction"
+                class="com.github.cchgui.action.editor.SendSelectionToTerminalAction"
                 icon="/icons/cc-gui-icon.svg">
             <!-- Add to editor context menu (displayed at the top) -->
             <add-to-group group-id="EditorPopupMenu" anchor="first"/>
@@ -102,89 +103,89 @@
         </action>
 
         <!-- Copy AI Reference Action -->
-        <action id="ClaudeCodeGUI.CopySelectionReferenceAction"
-                class="com.github.claudecodegui.action.editor.CopySelectionReferenceAction"
+        <action id="CchGUI.CopySelectionReferenceAction"
+                class="com.github.cchgui.action.editor.CopySelectionReferenceAction"
                 icon="/icons/cc-gui-icon.svg">
             <add-to-group group-id="EditorPopupMenu"
                            anchor="after"
-                           relative-to-action="ClaudeCodeGUI.SendSelectionToTerminalAction"/>
+                           relative-to-action="CchGUI.SendSelectionToTerminalAction"/>
         </action>
 
         <!-- Quick Fix with Claude Action -->
-        <action id="ClaudeCodeGUI.QuickFixWithClaudeAction"
-                class="com.github.claudecodegui.action.editor.QuickFixWithClaudeAction"
+        <action id="CchGUI.QuickFixWithClaudeAction"
+                class="com.github.cchgui.action.editor.QuickFixWithClaudeAction"
                 icon="/icons/cc-gui-icon.svg">
             <add-to-group group-id="EditorPopupMenu"
                            anchor="after"
-                           relative-to-action="ClaudeCodeGUI.SendSelectionToTerminalAction"/>
+                           relative-to-action="CchGUI.SendSelectionToTerminalAction"/>
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift Q"/>
             <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta shift Q"/>
             <keyboard-shortcut keymap="macOS" first-keystroke="meta shift Q"/>
         </action>
 
         <!-- Create New Tab Action (can be invoked via Find Action or programmatically) -->
-        <action id="ClaudeCodeGUI.CreateNewTabAction"
-                class="com.github.claudecodegui.action.tab.CreateNewTabAction"
+        <action id="CchGUI.CreateNewTabAction"
+                class="com.github.cchgui.action.tab.CreateNewTabAction"
                 icon="AllIcons.General.Add"/>
 
         <!-- Rename Tab Action -->
-        <action id="ClaudeCodeGUI.RenameTabAction"
-                class="com.github.claudecodegui.action.tab.RenameTabAction"
+        <action id="CchGUI.RenameTabAction"
+                class="com.github.cchgui.action.tab.RenameTabAction"
                 icon="AllIcons.Actions.Edit"/>
 
         <!-- Detach Tab Action -->
-        <action id="ClaudeCodeGUI.DetachTabAction"
-                class="com.github.claudecodegui.action.tab.DetachTabAction"
+        <action id="CchGUI.DetachTabAction"
+                class="com.github.cchgui.action.tab.DetachTabAction"
                 icon="AllIcons.Actions.MoveToWindow"/>
 
         <!-- Open DevTools Action for JCEF debugging -->
-        <action id="ClaudeCodeGUI.OpenDevToolsAction"
-                class="com.github.claudecodegui.action.dev.OpenDevToolsAction"
+        <action id="CchGUI.OpenDevToolsAction"
+                class="com.github.cchgui.action.dev.OpenDevToolsAction"
                 icon="AllIcons.Xml.Browsers.Chromium"/>
 
         <!-- Action to send file path from the file tree to the input box -->
-        <action id="ClaudeCodeGUI.SendFilePathToInputAction"
-                class="com.github.claudecodegui.action.editor.SendFilePathToInputAction"
+        <action id="CchGUI.SendFilePathToInputAction"
+                class="com.github.cchgui.action.editor.SendFilePathToInputAction"
                 icon="/icons/cc-gui-icon.svg">
             <!-- Add to project file tree and editor tab context menus -->
             <add-to-group group-id="ProjectViewPopupMenu" anchor="first"/>
             <add-to-group group-id="EditorTabPopupMenu" anchor="first"/>
         </action>
 
-        <!-- Action to send the selected console text to CC GUI -->
-        <action id="ClaudeCodeGUI.SendConsoleSelectionToInputAction"
-                class="com.github.claudecodegui.action.console.SendConsoleSelectionToInputAction"
+        <!-- Action to send the selected console text to CCH GUI -->
+        <action id="CchGUI.SendConsoleSelectionToInputAction"
+                class="com.github.cchgui.action.console.SendConsoleSelectionToInputAction"
                 icon="/icons/cc-gui-icon.svg">
             <add-to-group group-id="ConsoleView.PopupMenu" anchor="last"/>
         </action>
 
         <!-- Generate Commit Message with AI Action -->
-        <action id="ClaudeCodeGUI.GenerateCommitMessageAction"
-                class="com.github.claudecodegui.action.vcs.GenerateCommitMessageAction"
+        <action id="CchGUI.GenerateCommitMessageAction"
+                class="com.github.cchgui.action.vcs.GenerateCommitMessageAction"
                 icon="/icons/logo-16.png">
             <!-- Add to VCS Commit toolbar -->
             <add-to-group group-id="Vcs.MessageActionGroup" anchor="last"/>
         </action>
 
-        <!-- Chat tool window clipboard actions (scoped to CCG tool window) -->
-        <action id="ClaudeCodeGUI.ChatCopyAction"
-                class="com.github.claudecodegui.action.ChatCopyAction"
+        <!-- Chat tool window clipboard actions (scoped to CCHG tool window) -->
+        <action id="CchGUI.ChatCopyAction"
+                class="com.github.cchgui.action.ChatCopyAction"
                 text="Copy (Chat Window)"
                 description="Copy selected text in Claude chat window">
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl C"/>
             <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta C"/>
             <keyboard-shortcut keymap="macOS" first-keystroke="meta C"/>
         </action>
-        <action id="ClaudeCodeGUI.ChatCutAction"
-                class="com.github.claudecodegui.action.ChatCutAction"
+        <action id="CchGUI.ChatCutAction"
+                class="com.github.cchgui.action.ChatCutAction"
                 text="Cut (Chat Window)"
                 description="Cut selected text in Claude chat window">
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl X"/>
             <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta X"/>
             <keyboard-shortcut keymap="macOS" first-keystroke="meta X"/>
         </action>
-        <action id="ClaudeCodeGUI.ChatPasteAction"
-                class="com.github.claudecodegui.action.ChatPasteAction"
+        <action id="CchGUI.ChatPasteAction"
+                class="com.github.cchgui.action.ChatPasteAction"
                 text="Paste (Chat Window)"
                 description="Paste clipboard text in Claude chat window">
             <keyboard-shortcut keymap="$default" first-keystroke="ctrl V"/>
@@ -193,14 +194,14 @@
         </action>
 
         <!-- Chat tool window send action (no default shortcut; dynamically managed by SendShortcutSync) -->
-        <action id="ClaudeCodeGUI.ChatSendAction"
-                class="com.github.claudecodegui.action.ChatSendAction"
+        <action id="CchGUI.ChatSendAction"
+                class="com.github.cchgui.action.ChatSendAction"
                 text="Send Message (Chat Window)"
                 description="Send message in Claude chat window"/>
 
         <!-- Chat tool window newline action (Shift+Enter always newline; Ctrl+Enter dynamically managed by SendShortcutSync) -->
-        <action id="ClaudeCodeGUI.ChatNewlineAction"
-                class="com.github.claudecodegui.action.ChatNewlineAction"
+        <action id="CchGUI.ChatNewlineAction"
+                class="com.github.cchgui.action.ChatNewlineAction"
                 text="Insert Newline (Chat Window)"
                 description="Insert newline in Claude chat window input">
             <keyboard-shortcut keymap="$default" first-keystroke="shift ENTER"/>

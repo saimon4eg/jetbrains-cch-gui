@@ -29,8 +29,8 @@ checkstyle {
     configFile = file('checkstyle.xml')
 }
 
-group = 'com.github.idea-claude-code-gui'
-version = '0.4.2'
+group = 'com.github.idea-cch-gui'
+version = '0.1.3'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -233,7 +233,7 @@ tasks.named('runIde') {
     systemProperty 'idea.plugin.in.sandbox.mode', 'true'
 
     // Configure log output to console
-    systemProperty 'idea.log.debug.categories', '#com.github.claudecodegui'
+    systemProperty 'idea.log.debug.categories', '#com.github.cchgui'
 
     // Point bridge resolver to pre-extracted ai-bridge with node_modules (dev only)
     def stableBridge = layout.buildDirectory.dir("stable-ai-bridge").get().asFile
@@ -347,8 +347,15 @@ tasks.named('processResources') {
     mustRunAfter('buildWebview')
 }
 
+// Run npm install in ai-bridge before packaging
+tasks.register('npmInstallAiBridge', Exec) {
+    workingDir aiBridgeDir
+    commandLine 'npm', 'install'
+}
+
 // Use system zip command to package ai-bridge, preserving file permissions
 tasks.register('packageAiBridge', Exec) {
+    dependsOn('npmInstallAiBridge')
     onlyIf { aiBridgeDir.exists() }
 
     // Switch to ai-bridge directory for packaging, avoiding inclusion of top-level directory

@@ -12,6 +12,7 @@ export interface ModelCapabilitiesEntry {
 interface ModelCapabilitiesPayload {
   claude_messages?: Record<string, ModelCapabilitiesEntry>;
   codex_chat?: Record<string, ModelCapabilitiesEntry>;
+  hermes_messages?: Record<string, ModelCapabilitiesEntry>;
 }
 
 interface ModelSelectionState {
@@ -20,7 +21,6 @@ interface ModelSelectionState {
   longContextEnabled?: boolean;
 }
 
-const DEFAULT_CLAUDE_CONTEXT = 200_000;
 const MODEL_SELECTION_STATE_KEY = 'model-selection-state';
 const ONE_M_SUFFIX_RE = /\[1m\]$/i;
 const CONTEXT_SUFFIX_RE = /\[(?:1m|\d+(?:\.\d+)?[km])\]$/i;
@@ -133,3 +133,5 @@ export function getSelectedModelContextWindow(provider: 'claude' | 'codex'): num
   const state = readModelSelectionState();
   const modelId = provider === 'claude' ? state.claudeModel : state.codexModel;
   const window = getModelContextWindow(provider, modelId);
+  return window != null ? window : undefined;
+}

@@ -277,7 +277,7 @@ export const ContextBar: React.FC<ContextBarProps> = memo(({
         )}
 
         {/* Rewind button */}
-        {currentProvider === 'claude' && onRewind && (
+        {(currentProvider === 'claude' || currentProvider === 'hermes') && onRewind && (
           <button
             className="context-tool-btn has-tooltip"
             onClick={onRewind}

@@ -40,7 +40,7 @@ export const ReasoningSelect = ({ value, onChange, disabled, selectedModel, curr
   const supportedClaudeLevels = currentProvider === 'claude' ? getClaudeReasoningLevels(selectedModel) : [];
 
   // Determine visibility: for Claude, hide if model doesn't support adaptive thinking
-  const isVisible = currentProvider !== 'claude' || !selectedModel || supportedClaudeLevels.length > 0;
+  const isVisible = currentProvider !== 'hermes' && (currentProvider !== 'claude' || !selectedModel || supportedClaudeLevels.length > 0);
 
   // Build the list of available levels for the current model
   const availableLevels = REASONING_LEVELS.filter(level => {

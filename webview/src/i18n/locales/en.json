@@ -1473,6 +1473,16 @@
         "label": "GPT-5.1-Codex-Mini",
         "description": "Optimized for Codex. Cheaper, faster, but less capable."
       }
+    },
+    "hermes": {
+      "deepseekV4Pro": {
+        "label": "DeepSeek V4 Pro",
+        "description": "DeepSeek V4 Pro via Hermes Agent · Full agent loop with tools"
+      },
+      "deepseekV4Flash": {
+        "label": "DeepSeek V4 Flash",
+        "description": "DeepSeek V4 Flash via Hermes Agent · Faster responses"
+      }
     }
   },
   "modes": {
@@ -1531,6 +1541,9 @@
     },
     "opencode": {
       "label": "OpenCode"
+    },
+    "hermes": {
+      "label": "Hermes Agent"
     }
   },
   "promptEnhancer": {

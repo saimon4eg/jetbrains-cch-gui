@@ -5,12 +5,12 @@
     -->
     <extensions defaultExtensionNs="com.intellij">
         <!-- Monitor Terminal Output - Only active when Terminal plugin is installed -->
-        <postStartupActivity implementation="com.github.claudecodegui.terminal.TerminalMonitorService"/>
+        <postStartupActivity implementation="com.github.cchgui.terminal.TerminalMonitorService"/>
     </extensions>
 
     <actions>
-        <action id="ClaudeCodeGUI.SendTerminalSelectionToInputAction"
-                class="com.github.claudecodegui.terminal.SendTerminalSelectionToInputAction"
+        <action id="CchGUI.SendTerminalSelectionToInputAction"
+                class="com.github.cchgui.terminal.SendTerminalSelectionToInputAction"
                 icon="/icons/cc-gui-icon.svg">
             <add-to-group group-id="Terminal.OutputContextMenu" anchor="last"/>
             <add-to-group group-id="Terminal.PromptContextMenu" anchor="last"/>

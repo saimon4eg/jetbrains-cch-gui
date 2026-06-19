@@ -12,9 +12,11 @@ export const DEFAULT_PROMPT_ENHANCER_CONFIG: PromptEnhancerConfig = {
   models: {
     claude: DEFAULT_AI_FEATURE_MODELS.claude,
     codex: DEFAULT_AI_FEATURE_MODELS.codex,
+    hermes: DEFAULT_AI_FEATURE_MODELS.hermes,
   },
   availability: {
     claude: false,
     codex: false,
+    hermes: false,
   },
 };
