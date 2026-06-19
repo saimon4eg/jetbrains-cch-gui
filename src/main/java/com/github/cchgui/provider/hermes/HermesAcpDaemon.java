@@ -33,24 +33,17 @@ public class HermesAcpDaemon implements Closeable {
         if (initialized) return;
         this.cwd = cwd;
 
-        // FIX #30: Verify hermes is installed before spawning.
-        // Without this check, ProcessBuilder("hermes", "acp") throws IOException
-        // with a cryptic "Cannot run program 'hermes': error=2, No such file or directory".
-        // We proactively run "which hermes" to give a clear, early error message.
-        try {
-            Process which = new ProcessBuilder("which", "hermes").start();
-            boolean finished = which.waitFor(5, TimeUnit.SECONDS);
-            if (!finished || which.exitValue() != 0) {
-                throw new IOException("hermes is not installed or not in PATH. "
-                    + "Install it: pip install hermes-agent  /  brew install hermes");
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Interrupted while checking for hermes", e);
+        // FIX #30: Resolve full path to hermes.
+        // IDE process may not have ~/.local/bin in PATH.
+        // "which hermes" runs in IDE context → fails even if terminal has it.
+        String hermesPath = resolveHermesPath();
+        if (hermesPath == null) {
+            throw new IOException("hermes is not installed or not in PATH. "
+                + "Install it: pip install hermes-agent  /  brew install hermes");
         }
 
         // 1. Spawn hermes acp
-        ProcessBuilder pb = new ProcessBuilder("hermes", "acp");
+        ProcessBuilder pb = new ProcessBuilder(hermesPath, "acp");
         pb.directory(new File(cwd != null ? cwd : System.getProperty("user.home")));
         pb.redirectErrorStream(false); // keep stderr separate — hermes logs to stderr
 
@@ -135,6 +128,34 @@ public class HermesAcpDaemon implements Closeable {
      */
     public String getSessionId() {
         return sessionId;
+    }
+
+    /**
+     * Resolve the full path to the hermes binary.
+     * Tries "which hermes" (IDE shell), then common paths.
+     */
+    private static String resolveHermesPath() {
+        // Try "which hermes" first
+        try {
+            Process which = new ProcessBuilder("which", "hermes").start();
+            if (which.waitFor(5, TimeUnit.SECONDS) && which.exitValue() == 0) {
+                try (BufferedReader r = new BufferedReader(
+                        new InputStreamReader(which.getInputStream(), StandardCharsets.UTF_8))) {
+                    String path = r.readLine();
+                    if (path != null && !path.isEmpty()) return path.trim();
+                }
+            }
+        } catch (Exception ignored) {}
+        // Fallback: common paths
+        String[] commonPaths = {
+            System.getProperty("user.home") + "/.local/bin/hermes",
+            "/usr/local/bin/hermes",
+            "/opt/homebrew/bin/hermes"
+        };
+        for (String p : commonPaths) {
+            if (new File(p).canExecute()) return p;
+        }
+        return null;
     }
 
     @Override

@@ -30,7 +30,7 @@ checkstyle {
 }
 
 group = 'com.github.idea-cch-gui'
-version = '0.1.4'
+version = '0.1.5'
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -574,14 +574,4 @@ tasks.named('buildPlugin') {
         }
 }
 
-// ── Release tasks ────────────────────────────────────────────────────────
-
-tasks.create('createRelease', Exec) {
-    dependsOn('buildPlugin')
-    workingDir projectDir
-    commandLine 'bash', 'scripts/release.sh'
-    doFirst {
-        logger.lifecycle "Creating GitHub Release for ${project.version}..."
-    }
-}
 }

@@ -1477,11 +1477,55 @@
     "hermes": {
       "deepseekV4Pro": {
         "label": "DeepSeek V4 Pro",
-        "description": "DeepSeek V4 Pro via Hermes Agent · Full agent loop with tools"
+        "description": "DeepSeek V4 Pro via Hermes Agent · Full agent loop"
       },
       "deepseekV4Flash": {
         "label": "DeepSeek V4 Flash",
         "description": "DeepSeek V4 Flash via Hermes Agent · Faster responses"
+      },
+      "copilotClaudeSonnet46": {
+        "label": "Claude Sonnet 4.6",
+        "description": "Claude Sonnet 4.6 via Hermes · 200K context"
+      },
+      "copilotClaudeOpus47": {
+        "label": "Claude Opus 4.7",
+        "description": "Claude Opus 4.7 via Hermes · Latest, most capable"
+      },
+      "copilotClaudeHaiku45": {
+        "label": "Claude Haiku 4.5",
+        "description": "Claude Haiku 4.5 via Hermes · Fastest"
+      },
+      "copilotClaudeSonnet45": {
+        "label": "Claude Sonnet 4.5",
+        "description": "Claude Sonnet 4.5 via Hermes"
+      },
+      "copilotGpt55": {
+        "label": "GPT 5.5",
+        "description": "GPT 5.5 via Hermes · Latest frontier"
+      },
+      "copilotGpt54": {
+        "label": "GPT 5.4",
+        "description": "GPT 5.4 via Hermes"
+      },
+      "copilotGpt54mini": {
+        "label": "GPT 5.4 Mini",
+        "description": "GPT 5.4 Mini via Hermes"
+      },
+      "copilotGpt53codex": {
+        "label": "GPT 5.3 Codex",
+        "description": "GPT 5.3 Codex via Hermes"
+      },
+      "copilotGpt52codex": {
+        "label": "GPT 5.2 Codex",
+        "description": "GPT 5.2 Codex via Hermes"
+      },
+      "copilotGpt5mini": {
+        "label": "GPT 5 Mini",
+        "description": "GPT 5 Mini via Hermes"
+      },
+      "copilotGpt4o": {
+        "label": "GPT 4o",
+        "description": "GPT 4o via Hermes"
       }
     }
   },

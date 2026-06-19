@@ -41,6 +41,11 @@ export const ModeSelect = ({ value, onChange, provider }: ModeSelectProps) => {
       // Codex supports default/acceptEdits/bypassPermissions; plan mode is not exposed yet.
       return AVAILABLE_MODES.filter((mode) => mode.id !== 'plan');
     }
+    if (provider === 'hermes') {
+      // Hermes always runs in full agent loop — always-on tools/thinking/memory.
+      // Only expose 'default' mode. Plan and acceptEdits are Claude/Codex-specific.
+      return AVAILABLE_MODES.filter((mode) => mode.id === 'default');
+    }
     return AVAILABLE_MODES;
   }, [provider]);
 

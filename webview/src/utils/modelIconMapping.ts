@@ -76,6 +76,7 @@ const PROVIDER_TO_VENDOR: Record<string, ModelVendor> = {
   minimax: 'minimax',
   xiaomi: 'xiaomi',
   openrouter: 'openrouter',
+  hermes: 'deepseek',
 };
 
 /**

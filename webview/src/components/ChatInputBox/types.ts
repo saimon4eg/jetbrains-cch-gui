@@ -418,6 +418,83 @@ export const CODEX_MODELS: ModelInfo[] = [
 export const AVAILABLE_MODELS = CLAUDE_MODELS;
 
 /**
+ * Hermes model list (populated from models.json via sync_models.py)
+ */
+export const HERMES_MODELS: ModelInfo[] = [
+  {
+    id: 'deepseek-v4-pro',
+    label: 'DeepSeek V4 Pro',
+    description: 'DeepSeek V4 Pro · 1M context',
+  },
+  {
+    id: 'deepseek-v4-flash',
+    label: 'DeepSeek V4 Flash',
+    description: 'DeepSeek V4 Flash · 1M context',
+  },
+  {
+    id: 'copilot-claude-sonnet-4-6',
+    label: 'Claude Sonnet 4.6',
+    description: 'Claude Sonnet 4.6 · 200K context',
+  },
+  {
+    id: 'copilot-claude-opus-4-7',
+    label: 'Claude Opus 4.7',
+    description: 'Claude Opus 4.7 · 200K context',
+  },
+  {
+    id: 'copilot-claude-haiku-4-5',
+    label: 'Claude Haiku 4.5',
+    description: 'Claude Haiku 4.5 · 200K context',
+  },
+  {
+    id: 'copilot-claude-sonnet-4-5',
+    label: 'Claude Sonnet 4.5',
+    description: 'Claude Sonnet 4.5 · 200K context',
+  },
+  {
+    id: 'copilot-gpt-5.5',
+    label: 'GPT 5.5',
+    description: 'GPT 5.5 · 400K context',
+  },
+  {
+    id: 'copilot-gpt-5.4',
+    label: 'GPT 5.4',
+    description: 'GPT 5.4 · 400K context',
+  },
+  {
+    id: 'copilot-gpt-5.4-mini',
+    label: 'GPT 5.4 Mini',
+    description: 'GPT 5.4 Mini · 400K context',
+  },
+  {
+    id: 'copilot-gpt-5.3-codex',
+    label: 'GPT 5.3 Codex',
+    description: 'GPT 5.3 Codex · 400K context',
+  },
+  {
+    id: 'copilot-gpt-5.2-codex',
+    label: 'GPT 5.2 Codex',
+    description: 'GPT 5.2 Codex · 400K context',
+  },
+  {
+    id: 'copilot-gpt-5-mini',
+    label: 'GPT 5 Mini',
+    description: 'GPT 5 Mini · 400K context',
+  },
+  {
+    id: 'copilot-gpt-4o',
+    label: 'GPT 4o',
+    description: 'GPT 4o · 128K context',
+  },
+];
+
+export const ALL_MODELS: Record<string, ModelInfo[]> = {
+  claude: CLAUDE_MODELS,
+  codex: CODEX_MODELS,
+  hermes: HERMES_MODELS,
+};
+
+/**
  * AI provider information
  */
 export interface ProviderInfo {

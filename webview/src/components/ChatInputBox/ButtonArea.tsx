@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ButtonAreaProps, ModelInfo, PermissionMode, ReasoningEffort } from './types';
 import { ConfigSelect, ModelSelect, ModeSelect, ProviderSelect, ReasoningSelect } from './selectors';
-import { CLAUDE_MODELS, CODEX_MODELS, normalizeClaudeModelId, strip1MContextSuffix } from './types';
+import { CLAUDE_MODELS, CODEX_MODELS, HERMES_MODELS, normalizeClaudeModelId, strip1MContextSuffix } from './types';
 import { STORAGE_KEYS, validateCodexCustomModels } from '../../types/provider';
 import type { CodexCustomModel } from '../../types/provider';
 import { readClaudeModelMapping } from '../../utils/claudeModelMapping';
@@ -154,6 +154,9 @@ export const ButtonArea = ({
     if (currentProvider === 'codex') {
       const customModels = getCustomCodexModels();
       return customModels.length > 0 ? customModels : CODEX_MODELS;
+    }
+    if (currentProvider === 'hermes') {
+      return HERMES_MODELS;
     }
     if (typeof window === 'undefined' || !window.localStorage) {
       return CLAUDE_MODELS;
