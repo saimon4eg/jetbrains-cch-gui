@@ -35,9 +35,9 @@ public class HermesAcpTransport implements Closeable {
     /**
      * Send a JSON-RPC request and return the response.
      *
-     * FIX #12: Entire ACP frame (header + body) assembled in ByteArrayOutputStream
-     * and written atomically with a single write() to prevent partial-flush tearing
-     * when BufferedWriter buffer fills mid-frame.
+     * hermes acp uses newline-delimited JSON (one JSON object per line),
+     * NOT Content-Length-prefixed framing. Each message is a single
+     * line of JSON terminated by \n.
      */
     public JsonObject request(String method, JsonObject params) throws IOException {
         int id = nextRequestId.incrementAndGet();
@@ -49,14 +49,9 @@ public class HermesAcpTransport implements Closeable {
             req.add("params", params);
         }
 
-        // FIX #12: Assemble the entire frame atomically
-        String body = req.toString();
-        byte[] bodyBytes = body.getBytes(StandardCharsets.UTF_8);
-        java.io.ByteArrayOutputStream frame = new java.io.ByteArrayOutputStream();
-        frame.write(("Content-Length: " + bodyBytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
-        frame.write("\r\n".getBytes(StandardCharsets.UTF_8));
-        frame.write(bodyBytes);
-        writer.write(new String(frame.toByteArray(), StandardCharsets.UTF_8));
+        // hermes acp: newline-delimited JSON
+        writer.write(req.toString());
+        writer.write("\n");
         writer.flush();
 
         return readResponse();
@@ -65,7 +60,7 @@ public class HermesAcpTransport implements Closeable {
     /**
      * Send a JSON-RPC notification (no response expected).
      *
-     * FIX #12: Same atomic assembly as request().
+     * hermes acp: newline-delimited JSON — same as request().
      */
     public void notify(String method, JsonObject params) throws IOException {
         JsonObject req = new JsonObject();
@@ -75,14 +70,8 @@ public class HermesAcpTransport implements Closeable {
             req.add("params", params);
         }
 
-        // FIX #12: Assemble the entire frame atomically
-        String body = req.toString();
-        byte[] bodyBytes = body.getBytes(StandardCharsets.UTF_8);
-        java.io.ByteArrayOutputStream frame = new java.io.ByteArrayOutputStream();
-        frame.write(("Content-Length: " + bodyBytes.length + "\r\n").getBytes(StandardCharsets.UTF_8));
-        frame.write("\r\n".getBytes(StandardCharsets.UTF_8));
-        frame.write(bodyBytes);
-        writer.write(new String(frame.toByteArray(), StandardCharsets.UTF_8));
+        writer.write(req.toString());
+        writer.write("\n");
         writer.flush();
     }
 
@@ -90,47 +79,26 @@ public class HermesAcpTransport implements Closeable {
      * Read the next JSON-RPC message (response or notification).
      * Returns null on EOF.
      *
-     * FIX #9: Uses while-loop instead of recursion to avoid StackOverflowError
-     * when stderr lines are mixed into stdout. hermes acp may write hundreds of
-     * log lines to stderr; if stderr is merged, recursion depth equals line count.
+     * hermes acp: newline-delimited JSON — one JSON object per line.
+     * Read a line, try to parse as JSON. Skip empty/stderr lines.
      */
     public JsonObject readMessage() throws IOException {
-        String headerLine;
+        String line;
         while (true) {
-            headerLine = reader.readLine();
-            if (headerLine == null) return null; // EOF
+            line = reader.readLine();
+            if (line == null) return null; // EOF
 
-            if (headerLine.startsWith("Content-Length:")) {
-                break; // Found the frame header
+            line = line.trim();
+            if (line.isEmpty()) continue; // blank line
+            if (!line.startsWith("{")) continue; // stderr / log line
+
+            try {
+                return JsonParser.parseString(line).getAsJsonObject();
+            } catch (Exception e) {
+                // Line looks like JSON but isn't — skip and try next
+                continue;
             }
-            // Skip non-header lines (stderr mixed in, blank lines, etc.)
-            // Loop continues — no recursion, no StackOverflow
         }
-
-        int contentLength = Integer.parseInt(headerLine.substring("Content-Length:".length()).trim());
-
-        // FIX #32 (БАГ #10 из второго аудита): Content-Length без верхней границы → OOM.
-        // char[contentLength] при Content-Length: 2147483647 → 2GB массив → OutOfMemoryError.
-        // Верхняя граница 50 MB — больше, чем любой легитимный ACP-фрейм.
-        if (contentLength > 50 * 1024 * 1024) {
-            throw new IOException("ACP Content-Length " + contentLength
-                + " exceeds maximum 50 MB — possible protocol error or attack");
-        }
-
-        // Skip empty line (the \r\n separator after Content-Length header)
-        reader.readLine();
-
-        // Read body
-        char[] body = new char[contentLength];
-        int totalRead = 0;
-        while (totalRead < contentLength) {
-            int n = reader.read(body, totalRead, contentLength - totalRead);
-            if (n == -1) return null;
-            totalRead += n;
-        }
-
-        String bodyStr = new String(body);
-        return JsonParser.parseString(bodyStr).getAsJsonObject();
     }
 
     /**
